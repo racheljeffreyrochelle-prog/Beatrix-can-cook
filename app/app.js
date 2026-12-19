@@ -31,23 +31,6 @@ const catName = () => load().catName || "";
 
 const NAME_IDEAS = ["Miso", "Mochi", "Tofu", "Udon", "Yuzu", "Biscuit"];
 
-const CHEERS = [
-  "Mmm, smells good already.",
-  "Nice and steady.",
-  "I'm keeping an eye on things for you.",
-  "You're doing great!",
-  "Paws crossed!",
-  "Take your time. No rush.",
-  "Ooh, this is the fun part.",
-  "Looking good, chef!",
-];
-
-function catLine(dishIdx, n, total) {
-  if (n === 1) return "Ready? Let's cook!";
-  if (n === total) return "Last step! You've got this.";
-  return CHEERS[(dishIdx * 3 + n) % CHEERS.length];
-}
-
 const bubble = (pose, text, cls = "") => `
   <div class="cat-says ${cls}">
     ${cat(pose)}
@@ -275,10 +258,10 @@ function renderCook(id, n) {
       <div class="progress-bar" aria-hidden="true"><span style="width:${(n / total) * 100}%"></span></div>
       <h1 class="step-num">Step ${n} of ${total}</h1>
       <p class="step-text" aria-live="polite">${esc(step.text)}</p>
-      ${bubble(last ? "cheer" : "cook", catLine(indexOf(id), n, total), "cook-cat")}
+      ${last ? bubble("kiss", "Mwah! Chef's kiss… purrrr.", "cook-cat kiss") : ""}
       <div class="step-notes">
         <p class="look"><strong>👀 Should look like:</strong> ${esc(step.look)}</p>
-        <div class="fix">${cat("worried", "cat cat-mini")}<p><strong>If this happens:</strong> ${esc(step.fix)}</p></div>
+        <p class="fix"><strong>🛟 If this happens:</strong> ${esc(step.fix)}</p>
       </div>
       <details class="cook-ingredients">
         <summary>Show ingredients</summary>
@@ -427,7 +410,7 @@ async function renderCard(id, n) {
     <div class="card-page">
       ${celebrate ? `<div class="confetti" aria-hidden="true">${confetti()}</div>` : ""}
       <h1>Your dish card</h1>
-      ${celebrate ? bubble("cheer", cheer, "celebrate-cat") : ""}
+      ${celebrate ? bubble("cheer", cheer, "celebrate-cat dance") : ""}
       ${unlocked ? `<p class="unlock-banner">🔓 New dish unlocked: <a href="#/dish/${unlocked.id}">${esc(unlocked.title)}</a></p>` : ""}
       <div class="card-wrap"><p class="hint">Drawing your card…</p></div>
       <div class="actions">

@@ -64,8 +64,8 @@ One question at the end: *"What would make you use it more?"*
 - **Personality (added 19 Dec 2026):** one original kitchen cat companion. It's inspired by the cosy mood of games like Cats & Soup but uses none of their characters or art.
   - **She names the cat** on first open, so the app feels like hers from the start (this reduces the risk in assumption 1).
   - **Sketchbook look everywhere:** handwriting font, hand-drawn wobbly lines and boxes, paper texture, washi tape.
-  - **The cat in cook mode:** a speech bubble on every step, and a worried cat beside the "if this happens" tips.
-  - **A celebration when a dish is done:** confetti and a cheering cat. Turned off if the device is set to reduce motion.
+  - **The cat in cook mode, on the last step only:** a chef's kiss (paw to lips, a floating heart, a little purr). Ordinary steps have no cat, so they stay uncluttered.
+  - **A celebration when a dish is done:** confetti and a dancing cat. The animation is off if the device is set to reduce motion.
   - **The cat on the dish cards:** "with [name] the cat".
 
 ## Open questions

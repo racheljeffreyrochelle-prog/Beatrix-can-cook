@@ -146,9 +146,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .step-notes { display: grid; gap: .75rem; }
 .step-notes > p, .step-notes .fix { margin: 0; padding: .9rem 1.1rem; border: 3px solid var(--ink); border-radius: var(--sketch); font-size: clamp(1.1rem, 2.8vw, 1.35rem); }
 .look { background: #eef5e9; }
-.fix { background: #fff3e0; display: flex; gap: .75rem; align-items: center; border-radius: var(--sketch-2) !important; }
-.fix p { margin: 0; }
-.cat-mini { flex: 0 0 64px; width: 64px; height: 63px; }
+.fix { background: #fff3e0; border-radius: var(--sketch-2) !important; }
 .cook-ingredients { margin: 1.25rem 0; }
 .cook-ingredients summary { cursor: pointer; font: 1.4rem var(--hand); min-height: 44px; display: flex; align-items: center; }
 .cook-nav {
@@ -210,8 +208,35 @@ textarea { width: 100%; font: inherit; padding: .75rem; border: 3px solid var(--
 .cook-cat { margin: 0 0 1rem; }
 .cook-cat .cat { width: 84px; height: 82px; }
 .celebrate-cat { max-width: 26rem; margin: 0 auto 1rem; }
-.celebrate-cat .cat { width: 120px; height: 118px; animation: bounce 1s ease-in-out 3; }
-@keyframes bounce { 50% { transform: translateY(-10px) rotate(-3deg); } }
+.celebrate-cat .cat { width: 120px; height: 118px; }
+
+/* Celebration dance: hop, sway and spin, then settle. */
+.dance .cat { transform-origin: 50% 90%; animation: dance 2.4s ease-in-out 2; }
+@keyframes dance {
+  0%, 100% { transform: none; }
+  12% { transform: translateY(-12px) rotate(-10deg); }
+  25% { transform: translateY(0) rotate(0); }
+  37% { transform: translateY(-12px) rotate(10deg); }
+  50% { transform: translateY(0) rotate(0); }
+  62% { transform: translateX(-6px) rotate(-6deg); }
+  70% { transform: translateX(6px) rotate(6deg); }
+  78% { transform: translateX(-6px) rotate(-6deg); }
+  90% { transform: translateY(-16px) rotate(360deg); }
+}
+
+/* Chef's kiss: paw to lips, heart floats off, then a purr. */
+.cook-cat.kiss .cat { width: 100px; height: 98px; overflow: visible; animation: purr .08s linear 1.6s 14; }
+.kiss .kiss-paw { transform-box: fill-box; transform-origin: 100% 100%; animation: kiss-paw 1.6s ease-in-out both; }
+.kiss .kiss-heart { transform-box: fill-box; transform-origin: center; animation: kiss-heart 1.6s ease-out 3 both; }
+.kiss .purr-lines { opacity: 0; animation: purr-lines 1.4s ease-in-out 1.6s both; }
+@keyframes kiss-paw { 0% { transform: rotate(0); } 40% { transform: rotate(0); } 60% { transform: rotate(-35deg) translate(6px, -4px); } 100% { transform: rotate(0); } }
+@keyframes kiss-heart {
+  0%, 45% { opacity: 0; transform: translate(-22px, 22px) scale(.3); }
+  60% { opacity: 1; transform: translate(-10px, 8px) scale(1); }
+  100% { opacity: 0; transform: translate(6px, -22px) scale(1.2); }
+}
+@keyframes purr { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(1.2px); } }
+@keyframes purr-lines { 0%, 100% { opacity: 0; } 30%, 70% { opacity: .7; } }
 
 /* Naming screen */
 .welcome { text-align: center; padding-top: 1.5rem; }
@@ -241,5 +266,6 @@ textarea { width: 100%; font: inherit; padding: .75rem; border: 3px solid var(--
 
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }
-  .celebrate-cat .cat { animation: none; }
+  .dance .cat, .cook-cat.kiss .cat, .kiss .kiss-paw, .kiss .kiss-heart { animation: none; }
+  .kiss .purr-lines { opacity: .7; animation: none; }
 }

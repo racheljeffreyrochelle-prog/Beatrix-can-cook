@@ -28,6 +28,7 @@ const MOUTH = {
   open: `<path d="M54 61 q6 9 12 0 z" fill="#d9706b" ${st(2.5)}/>`,
   o: `<ellipse cx="60" cy="64" rx="2.6" ry="3.2" fill="#d9706b" ${st(2)}/>`,
   sleep: `<path d="M56 63 q4 2 8 0" fill="none" ${st(2.5)}/>`,
+  kiss: `<path d="M58.5 61.5 q4 1.5 0 3.5 q4 1.5 0 3.5" fill="none" ${st(2.2)}/>`,
 };
 
 // Arms and props drawn over the body.
@@ -52,7 +53,16 @@ const ARMS = {
           <text x="102" y="22" font-family="Patrick Hand, cursive" font-size="12" fill="${INK}">z</text>`,
 };
 
+// Chef's kiss: paw to lips, a heart floats away, then purr lines (animated in CSS).
+ARMS.kiss = `<g class="kiss-paw"><path d="M90 84 q2 -16 -16 -20" fill="none" ${st(9)}/>
+    <path d="M90 84 q2 -16 -16 -20" fill="none" stroke="${FUR}" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="71" cy="64" r="6" fill="${FUR}" ${st(2.5)}/></g>
+  <ellipse cx="42" cy="96" rx="8" ry="6" fill="${FUR}" ${st(2.5)}/>
+  <path class="kiss-heart" d="M96 38 c-4 -6 -12 -2 -8 5 l8 7 l8 -7 c4 -7 -4 -11 -8 -5 z" fill="#e5737f" ${st(2)}/>
+  <g class="purr-lines" fill="none" ${st(2)} opacity=".7"><path d="M8 72 q4 -4 0 -8 q-4 -4 0 -8"/><path d="M16 96 q4 -4 0 -8"/><path d="M112 96 q4 -4 0 -8"/></g>`;
+
 const FACE = {
+  kiss: ["happy", "kiss"],
   wave: ["open", "smile"],
   cook: ["down", "smile"],
   worried: ["worried", "o"],

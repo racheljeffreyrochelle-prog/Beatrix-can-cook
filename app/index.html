@@ -8,9 +8,16 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preload" href="fonts/PatrickHand-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Shared hand-drawn wobble for every drawing -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs><filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>
+  </svg>
   <main id="view" class="wrap"><p>Loading…</p></main>
   <noscript><p class="wrap">This cookbook needs JavaScript turned on.</p></noscript>
   <script type="module" src="app.js"></script>

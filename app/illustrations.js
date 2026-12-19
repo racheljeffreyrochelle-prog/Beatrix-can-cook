@@ -1,3 +1,5 @@
+import { WOBBLE_DEFS } from "./cat.js";
+
 // Original hand-drawn-style illustrations, one per dish. Decorative: always paired with a text title.
 const INK = "#4a3b32";
 const st = (w = 3) => `stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
@@ -55,10 +57,10 @@ const ART = {
 };
 
 export function dishArt(id) {
-  return `<svg viewBox="0 -6 120 106" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${ART[id] || ""}</svg>`;
+  return `<svg viewBox="0 -6 120 106" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g filter="url(#wobble)">${ART[id] || ""}</g></svg>`;
 }
 
 export function dishArtDataUrl(id) {
-  const svg = dishArt(id).replace('aria-hidden="true" focusable="false"', 'width="480" height="424"');
+  const svg = dishArt(id).replace('aria-hidden="true" focusable="false">', `width="480" height="424"><defs>${WOBBLE_DEFS}</defs>`);
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }

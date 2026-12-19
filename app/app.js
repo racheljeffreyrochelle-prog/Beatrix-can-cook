@@ -1,5 +1,6 @@
 import { DISHES } from "./recipes.js";
 import { dishArt, dishArtDataUrl } from "./illustrations.js";
+import { cat, catDataUrl } from "./cat.js";
 
 const APP_NAME = "Beatrix Can Cook";
 const STORE_KEY = "bcc-v1";
@@ -24,6 +25,34 @@ const isMade = (id) => logsFor(id).length > 0;
 const indexOf = (id) => DISHES.findIndex((d) => d.id === id);
 const isUnlocked = (i) => i === 0 || isMade(DISHES[i - 1].id);
 const madeCount = () => DISHES.filter((d) => isMade(d.id)).length;
+const catName = () => load().catName || "";
+
+/* ---------- The kitchen cat ---------- */
+
+const NAME_IDEAS = ["Miso", "Mochi", "Tofu", "Udon", "Yuzu", "Biscuit"];
+
+const CHEERS = [
+  "Mmm, smells good already.",
+  "Nice and steady.",
+  "I'm keeping an eye on things for you.",
+  "You're doing great!",
+  "Paws crossed!",
+  "Take your time. No rush.",
+  "Ooh, this is the fun part.",
+  "Looking good, chef!",
+];
+
+function catLine(dishIdx, n, total) {
+  if (n === 1) return "Ready? Let's cook!";
+  if (n === total) return "Last step! You've got this.";
+  return CHEERS[(dishIdx * 3 + n) % CHEERS.length];
+}
+
+const bubble = (pose, text, cls = "") => `
+  <div class="cat-says ${cls}">
+    ${cat(pose)}
+    <p class="bubble"><span class="sr-only">${esc(catName() || "Your cat")} says: </span>${esc(text)}</p>
+  </div>`;
 
 /* ---------- Helpers ---------- */
 
@@ -68,6 +97,46 @@ document.addEventListener("visibilitychange", () => {
 
 /* ---------- Screens ---------- */
 
+function renderWelcome(renaming = false) {
+  const current = catName();
+  setPage(
+    renaming ? "Rename your cat" : "Welcome",
+    `<div class="welcome">
+      ${cat("wave", "cat cat-hero")}
+      <h1>${renaming ? `Rename ${esc(current)}` : "Hello, chef!"}</h1>
+      <p class="lede">${
+        renaming
+          ? "Pick a new name for your kitchen cat."
+          : "I'm your new kitchen cat. I'll cook with you, cheer you on, and help when things go a bit wobbly."
+      }</p>
+      <form id="name-form" class="name-form">
+        <label for="cat-name" class="label">${renaming ? "New name" : "What should you call me?"}</label>
+        <input id="cat-name" maxlength="20" autocomplete="off" value="${esc(current)}" required>
+        <p class="hint">Or pick one:</p>
+        <div class="chips">${NAME_IDEAS.map((n) => `<button type="button" class="chip">${n}</button>`).join("")}</div>
+        <button class="btn big" type="submit">${renaming ? "Save name" : "That's me!"}</button>
+      </form>
+    </div>`
+  );
+  const input = document.getElementById("cat-name");
+  view.querySelectorAll(".chip").forEach((c) =>
+    c.addEventListener("click", () => {
+      input.value = c.textContent;
+      input.focus();
+    })
+  );
+  document.getElementById("name-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) return;
+    const data = load();
+    data.catName = name;
+    save(data);
+    location.hash = "#/";
+    if (!renaming) renderHome();
+  });
+}
+
 function renderHome() {
   const made = madeCount();
   const nextIdx = DISHES.findIndex((d, i) => isUnlocked(i) && !isMade(d.id));
@@ -100,31 +169,31 @@ function renderHome() {
 
   const message =
     made === DISHES.length
-      ? "You've collected every dish. Amazing! Ask for more recipes."
+      ? "You collected every dish! I'm so proud. Ask for more recipes!"
       : made === 0
-        ? "Cook a dish to add it to your collection and unlock the next one."
-        : `Keep going! Next up: ${esc(DISHES[nextIdx]?.title ?? "")}.`;
+        ? `Hi, it's ${catName()}! Cook a dish to add it to your collection and unlock the next one.`
+        : `Keep going! Next up: ${DISHES[nextIdx]?.title ?? ""}.`;
 
   setPage(
     "",
     `<header class="home-head">
       <h1>${APP_NAME}</h1>
       <p class="lede">My kitchen collection</p>
+      ${bubble(made === DISHES.length ? "cheer" : "wave", message, "home-cat")}
       <div class="progress" role="img" aria-label="${made} of ${DISHES.length} dishes collected">
         <div class="progress-bar"><span style="width:${(made / DISHES.length) * 100}%"></span></div>
         <p><strong>${made} of ${DISHES.length}</strong> dishes collected</p>
       </div>
-      <p>${message}</p>
     </header>
     <ol class="ladder">${items}</ol>
     <footer class="foot">
       <p>Your dishes and photos are saved only on this device.</p>
-      <button class="link-btn" id="reset">Start fresh…</button>
+      <p><a href="#/name">Rename ${esc(catName())}</a> · <button class="link-btn" id="reset">Start fresh…</button></p>
     </footer>`
   );
 
   document.getElementById("reset").addEventListener("click", () => {
-    if (confirm("Delete all collected dishes, photos and notes on this device? This can't be undone.")) {
+    if (confirm("Delete all collected dishes, photos, notes and the cat's name on this device? This can't be undone.")) {
       localStorage.removeItem(STORE_KEY);
       renderHome();
     }
@@ -168,7 +237,7 @@ function renderDish(id) {
       <dl class="facts"><div><dt>Time</dt><dd>${esc(d.time)}</dd></div><div><dt>Makes</dt><dd>${esc(d.makes)}</dd></div></dl>
       <section class="panel new">
         <h2>What's new in this one</h2>
-        <p>${esc(d.newThing)}</p>
+        ${bubble("cook", d.newThing)}
       </section>
       <section class="panel">
         <h2>Ingredients</h2>
@@ -206,9 +275,10 @@ function renderCook(id, n) {
       <div class="progress-bar" aria-hidden="true"><span style="width:${(n / total) * 100}%"></span></div>
       <h1 class="step-num">Step ${n} of ${total}</h1>
       <p class="step-text" aria-live="polite">${esc(step.text)}</p>
+      ${bubble(last ? "cheer" : "cook", catLine(indexOf(id), n, total), "cook-cat")}
       <div class="step-notes">
         <p class="look"><strong>👀 Should look like:</strong> ${esc(step.look)}</p>
-        <p class="fix"><strong>🛟 If this happens:</strong> ${esc(step.fix)}</p>
+        <div class="fix">${cat("worried", "cat cat-mini")}<p><strong>If this happens:</strong> ${esc(step.fix)}</p></div>
       </div>
       <details class="cook-ingredients">
         <summary>Show ingredients</summary>
@@ -236,7 +306,8 @@ function renderDone(id) {
     `Made it · ${d.title}`,
     `<a class="back" href="#/dish/${id}">← ${esc(d.title)}</a>
     <form class="done" id="done-form" style="--dish:${d.colour}">
-      <h1>You made ${esc(d.title)}! 🎉</h1>
+      ${cat("cheer", "cat cat-hero")}
+      <h1>You made ${esc(d.title)}!</h1>
       <p class="lede">Add it to your collection.</p>
 
       <div class="field">
@@ -297,6 +368,7 @@ function renderDone(id) {
     }
     const newly = DISHES.find((_, i) => isUnlocked(i) && !wasUnlocked[i]);
     sessionStorage.setItem("bcc-unlocked", newly ? newly.id : "");
+    sessionStorage.setItem("bcc-celebrate", "1");
     location.hash = `#/card/${id}/${data.logs[id].length - 1}`;
   });
 
@@ -338,14 +410,24 @@ async function renderCard(id, n) {
   if (!d || !log) return (location.hash = "#/");
 
   const unlockedId = sessionStorage.getItem("bcc-unlocked");
+  const celebrate = sessionStorage.getItem("bcc-celebrate") === "1";
   sessionStorage.removeItem("bcc-unlocked");
+  sessionStorage.removeItem("bcc-celebrate");
   const unlocked = unlockedId && DISHES[indexOf(unlockedId)];
+  const allDone = madeCount() === DISHES.length;
+  const cheer = allDone
+    ? "That's every dish! You're a real chef now!"
+    : unlocked
+      ? `Hooray! You collected ${d.title}. A new dish is unlocked!`
+      : `Hooray! ${d.title} again. Practice makes perfect!`;
 
   setPage(
     `Dish card · ${d.title}`,
     `<a class="back" href="#/">← Collection</a>
     <div class="card-page">
+      ${celebrate ? `<div class="confetti" aria-hidden="true">${confetti()}</div>` : ""}
       <h1>Your dish card</h1>
+      ${celebrate ? bubble("cheer", cheer, "celebrate-cat") : ""}
       ${unlocked ? `<p class="unlock-banner">🔓 New dish unlocked: <a href="#/dish/${unlocked.id}">${esc(unlocked.title)}</a></p>` : ""}
       <div class="card-wrap"><p class="hint">Drawing your card…</p></div>
       <div class="actions">
@@ -384,6 +466,16 @@ async function renderCard(id, n) {
   }
 }
 
+function confetti() {
+  const colours = ["#efa45f", "#6f9a5b", "#f5c842", "#e59aa6", "#2f5d7c"];
+  return Array.from({ length: 28 }, (_, k) => {
+    const left = (k * 37) % 100;
+    const delay = ((k * 13) % 20) / 10;
+    const shape = k % 3 === 0 ? "petal" : "";
+    return `<span class="${shape}" style="left:${left}%;background:${colours[k % colours.length]};animation-delay:${delay}s"></span>`;
+  }).join("");
+}
+
 /* ---------- Dish card image ---------- */
 
 async function drawCard(d, i, log) {
@@ -393,15 +485,17 @@ async function drawCard(d, i, log) {
   c.height = H;
   const g = c.getContext("2d");
   const ink = "#4a3b32";
-  const serif = 'Georgia, "Times New Roman", serif';
-  const round = '"Trebuchet MS", system-ui, sans-serif';
+  const serif = '"Patrick Hand", Georgia, serif';
+  const round = '"Patrick Hand", "Trebuchet MS", sans-serif';
+  try {
+    await document.fonts.load('76px "Patrick Hand"');
+  } catch {
+    /* Fall back to the default fonts. */
+  }
 
   g.fillStyle = "#fbf5ea";
   g.fillRect(0, 0, W, H);
-  roundRect(g, 40, 40, W - 80, H - 80, 36);
-  g.lineWidth = 6;
-  g.strokeStyle = ink;
-  g.stroke();
+  sketchyRect(g, 40, 40, W - 80, H - 80, 36, ink, 6);
 
   g.fillStyle = ink;
   g.textAlign = "center";
@@ -429,14 +523,17 @@ async function drawCard(d, i, log) {
     /* Leave the tinted panel if the image fails. */
   }
   g.restore();
-  roundRect(g, px, py, pw, ph, 28);
-  g.lineWidth = 5;
-  g.strokeStyle = ink;
-  g.stroke();
+  sketchyRect(g, px, py, pw, ph, 28, ink, 5);
+  try {
+    const kitty = await loadImage(catDataUrl("cheer"));
+    g.drawImage(kitty, W - 330, py + ph - 200, 260, 255);
+  } catch {
+    /* The card still works without the cat. */
+  }
 
   g.fillStyle = ink;
-  g.font = `bold 76px ${serif}`;
-  fitText(g, d.title, W / 2, 975, W - 160, 76, `bold {s}px ${serif}`);
+  g.font = `88px ${serif}`;
+  fitText(g, d.title, W / 2, 975, W - 160, 88, `{s}px ${serif}`);
 
   g.font = `64px ${round}`;
   g.fillStyle = "#d88a1c";
@@ -444,13 +541,14 @@ async function drawCard(d, i, log) {
 
   if (log.note) {
     g.fillStyle = ink;
-    g.font = `italic 40px ${serif}`;
+    g.font = `46px ${serif}`;
     wrap(g, `“${log.note}”`, W / 2, 1130, W - 220, 50, 3);
   }
 
   g.fillStyle = ink;
-  g.font = `32px ${round}`;
-  g.fillText(`Made on ${formatDate(log.date)}`, W / 2, 1270);
+  g.font = `36px ${round}`;
+  const kitty = catName();
+  fitText(g, `Made on ${formatDate(log.date)}${kitty ? ` · with ${kitty} the cat` : ""}`, W / 2, 1270, W - 200, 36, `{s}px ${round}`);
   return c;
 }
 
@@ -462,6 +560,19 @@ function roundRect(g, x, y, w, h, r) {
   g.arcTo(x, y + h, x, y, r);
   g.arcTo(x, y, x + w, y, r);
   g.closePath();
+}
+
+// Two slightly offset strokes give a hand-drawn line.
+function sketchyRect(g, x, y, w, h, r, colour, width) {
+  g.strokeStyle = colour;
+  g.lineWidth = width;
+  roundRect(g, x, y, w, h, r);
+  g.stroke();
+  g.globalAlpha = 0.45;
+  g.lineWidth = width * 0.5;
+  roundRect(g, x + 3, y - 2, w - 4, h + 3, r + 4);
+  g.stroke();
+  g.globalAlpha = 1;
 }
 
 function fitText(g, text, x, y, maxW, size, fontTpl) {
@@ -496,7 +607,9 @@ function wrap(g, text, x, y, maxW, lineH, maxLines) {
 function route() {
   const [, page, id, n] = location.hash.split("/");
   if (page !== "cook") keepScreenOn(false);
-  if (page === "dish") renderDish(id);
+  if (!catName()) renderWelcome(false);
+  else if (page === "name") renderWelcome(true);
+  else if (page === "dish") renderDish(id);
   else if (page === "cook") renderCook(id, Number(n) || 1);
   else if (page === "done") renderDone(id);
   else if (page === "card") renderCard(id, Number(n) || 0);

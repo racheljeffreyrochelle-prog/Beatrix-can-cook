@@ -220,7 +220,7 @@ function renderDish(id) {
       <dl class="facts"><div><dt>Time</dt><dd>${esc(d.time)}</dd></div><div><dt>Makes</dt><dd>${esc(d.makes)}</dd></div></dl>
       <section class="panel new">
         <h2>What's new in this one</h2>
-        ${bubble("cook", d.newThing)}
+        <p>${esc(d.newThing)}</p>
       </section>
       <section class="panel">
         <h2>Ingredients</h2>

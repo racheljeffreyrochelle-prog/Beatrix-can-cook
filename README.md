@@ -23,3 +23,7 @@ Everything she logs (photos, ratings, notes) is stored only in that browser on t
 ## Editing recipes
 
 All recipes are in `app/recipes.js`. Each step has `text`, `look` ("should look like") and `fix` ("if this happens").
+
+## Publishing (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes the `app/` folder every time `main` changes. To turn it on once: **Settings → Pages → Source: GitHub Actions**.
